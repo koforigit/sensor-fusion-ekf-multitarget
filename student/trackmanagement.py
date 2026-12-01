@@ -35,20 +35,31 @@ class Track:
         # - initialize track state and track score with appropriate values
         ############
 
-        self.x = np.matrix([[49.53980697],
-                        [ 3.41006279],
-                        [ 0.91790581],
-                        [ 0.        ],
-                        [ 0.        ],
-                        [ 0.        ]])
-        self.P = np.matrix([[9.0e-02, 0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00],
-                        [0.0e+00, 9.0e-02, 0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00],
-                        [0.0e+00, 0.0e+00, 6.4e-03, 0.0e+00, 0.0e+00, 0.0e+00],
-                        [0.0e+00, 0.0e+00, 0.0e+00, 2.5e+03, 0.0e+00, 0.0e+00],
-                        [0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, 2.5e+03, 0.0e+00],
-                        [0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, 2.5e+01]])
-        self.state = 'confirmed'
-        self.score = 0
+        # transform measurement to vehicle coordinates
+        pos_sens = np.ones((4, 1))  # homogeneous coordinates
+        pos_sens[0:3] = meas.z[0:3]
+        pos_veh = meas.sensor.sens_to_veh * pos_sens
+        
+        # save initial state from measurement
+        self.x = np.matrix([[pos_veh[0, 0]],
+                            [pos_veh[1, 0]],
+                            [pos_veh[2, 0]],
+                            [0.0],
+                            [0.0],
+                            [0.0]])
+        
+        # set initial covariance
+        P_pos = M_rot * meas.R * M_rot.T
+        P_vel = np.matrix([[params.sigma_p44, 0, 0],
+                           [0, params.sigma_p55, 0],
+                           [0, 0, params.sigma_p66]])
+        self.P = np.zeros((6, 6))
+        self.P[0:3, 0:3] = P_pos
+        self.P[3:6, 3:6] = P_vel
+        self.P = np.matrix(self.P)
+        
+        self.state = 'initialized'
+        self.score = 1. / params.window
         
         ############
         # END student code
@@ -106,10 +117,16 @@ class Trackmanagement:
             # check visibility    
             if meas_list: # if not empty
                 if meas_list[0].sensor.in_fov(track.x):
-                    # your code goes here
-                    pass 
+                    # decrease the track score for unassigned tracks - KO code goes here
+                    track.score -= 1. / params.window
+                    track.score = max(0.0, track.score) 
 
-        # delete old tracks   
+        # delete old tracks 
+        for track in self.track_list[:]:  # iterate over a copy when deleting items
+            if (track.state == 'confirmed' and track.score < params.delete_threshold) or \
+               ((track.state == 'initialized' or track.state == 'tentative') and track.score <= 1e-5) or \
+               (track.P[0, 0] > params.max_P or track.P[1, 1] > params.max_P):
+                self.delete_track(track)
 
         ############
         # END student code
@@ -140,7 +157,15 @@ class Trackmanagement:
         # - set track state to 'tentative' or 'confirmed'
         ############
 
-        pass
+        # increase track score
+        track.score += 1. / params.window
+        track.score = min(1.0, track.score)
+
+        # update track state
+        if track.score >= params.confirmed_threshold:
+            track.state = 'confirmed'
+        else:
+            track.state = 'tentative'
         
         ############
         # END student code
