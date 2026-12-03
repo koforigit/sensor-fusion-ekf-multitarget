@@ -172,6 +172,9 @@ def plot_tracks(fig, ax, ax2, track_list, meas_list, lidar_labels, lidar_labels_
 def plot_rmse(manager, all_labels):
     fig, ax = plt.subplots()
     plot_empty = True
+    track_means = []
+    total_rmse_sum = 0.0
+    total_cnt = 0
     
     # loop over all tracks
     for track_id in range(manager.last_id+1):
@@ -209,7 +212,10 @@ def plot_rmse(manager, all_labels):
         # calc overall RMSE
         if cnt != 0:
             plot_empty = False
+            total_rmse_sum += rmse_sum
+            total_cnt += cnt
             rmse_sum /= cnt
+            track_means.append(rmse_sum)
             # plot RMSE
             ax.plot(time, rmse, marker='x', label='RMSE track ' + str(track_id) + '\n(mean: ' 
                     + '{:.2f}'.format(rmse_sum) + ')')
@@ -221,6 +227,8 @@ def plot_rmse(manager, all_labels):
     if plot_empty: 
         print('No confirmed tracks found to plot RMSE!')
     else:
+        print('Mean RMSE across tracks (unweighted): {:.4f}'.format(np.mean(track_means)))
+        print('Overall RMSE across all frames (weighted): {:.4f}'.format(total_rmse_sum / total_cnt))
         plt.legend(loc='center left', shadow=True, fontsize='x-large', bbox_to_anchor=(0.9, 0.5))
         plt.xlabel('time [s]')
         plt.ylabel('RMSE [m]')
