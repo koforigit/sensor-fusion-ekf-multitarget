@@ -119,12 +119,12 @@ class Trackmanagement:
         for i in unassigned_tracks:
             track = self.track_list[i]
             # check visibility    
-            if meas_list: # if not empty
-                if meas_list[0].sensor.in_fov(track.x):
+            if meas_list:
+                if meas_list[0].sensor.in_fov(track.x): # if not empty
                     track.score -= 1.0 / params.window
 
-        # delete old tracks
-        for track in self.track_list:
+        # delete old tracks (prevent mutating list while looping over it[:])
+        for track in self.track_list[:]:
             if (track.state == 'confirmed' and track.score < params.delete_threshold) or (
                 (track.state == 'initialized' or track.state == 'tentative')
                 and track.score < params.delete_threshold_tentative
