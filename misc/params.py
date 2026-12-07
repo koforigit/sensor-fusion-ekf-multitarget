@@ -15,7 +15,7 @@ dim_state = 6 # process model dimension
 
 # Kalman filter parameters (Step 1)
 dt = 0.1 # time increment
-q=3 # process noise variable for Kalman filter Q
+q = 3 # process noise variable for Kalman filter Q ( DEFAULT: q=3 )
 
 # track management parameters (Step 2)
 confirmed_threshold = 0.8 # track score threshold to switch from 'tentative' to 'confirmed'

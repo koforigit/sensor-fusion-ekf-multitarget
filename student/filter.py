@@ -100,6 +100,7 @@ class Filter:
         H = meas.sensor.get_H(track.x)
         gamma = self.gamma(track, meas)
         S = self.S(track, meas, H)
+        R = meas.R
 
         # Kalman gain K = P * H^T * S^-1
         K = track.P * H.T * np.linalg.inv(S)
@@ -108,7 +109,10 @@ class Filter:
         x = track.x + K * gamma
         # I = np.identity(self.dim_state)
         I = np.matrix(np.identity(self.dim_state))
-        P = (I - K * H) * track.P
+        # P = (I - K * H) * track.P
+        # Edit - now using Joseph form to keep P Symmetric & preserve positive semidefinite-ness in floating point arithmetic
+        I_KH = I - K * H
+        P = I_KH * track.P * I_KH.T + K * R * K.T
 
         track.set_x(x)
         track.set_P(P)
