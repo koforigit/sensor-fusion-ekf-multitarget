@@ -125,11 +125,9 @@ class Trackmanagement:
 
         # delete old tracks (prevent mutating list while looping over it[:])
         for track in self.track_list[:]:
-            if (track.state == 'confirmed' and track.score < params.delete_threshold) or (
-                (track.state == 'initialized' or track.state == 'tentative')
-                and track.score < params.delete_threshold_tentative
-            ) or (
-                track.P[0, 0] > params.max_P or track.P[1, 1] > params.max_P
+            if (
+                (track.state == 'confirmed' and track.score < params.delete_threshold) 
+                or (track.P[0, 0] > params.max_P or track.P[1, 1] > params.max_P)
             ):
                 self.delete_track(track)
 

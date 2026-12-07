@@ -20,7 +20,6 @@ q = 3 # process noise variable for Kalman filter Q ( DEFAULT: q=3 )
 # track management parameters (Step 2)
 confirmed_threshold = 0.8 # track score threshold to switch from 'tentative' to 'confirmed'
 delete_threshold = 0.6 # track score threshold to delete confirmed tracks
-delete_threshold_tentative = 1e-5 # track score threshold to delete TENTATIVE tracks - Added KO
 window = 6 # number of frames for track score calculation
 max_P = 3**2 # delete track if covariance of px or py bigger than this
 sigma_p44 = 50 # initial setting for estimation error covariance P entry for vx
