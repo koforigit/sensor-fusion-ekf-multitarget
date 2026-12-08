@@ -103,9 +103,15 @@ class Association:
         ############
         # TODO Step 3: return True if measurement lies inside gate, otherwise False
         ############
+
+        # optionally set different gating threshold for camera measurements
+        if sensor.name == 'camera':
+            gating_threshold = params.gating_threshold_camera
+        else:
+            gating_threshold = params.gating_threshold
         
         # check if measurement lies inside gate
-        limit = chi2.ppf(params.gating_threshold, df=sensor.dim_meas)
+        limit = chi2.ppf(gating_threshold, df=sensor.dim_meas)
         if MHD < limit:
             return True
         else:

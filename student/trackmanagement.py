@@ -122,6 +122,8 @@ class Trackmanagement:
             if meas_list:
                 if meas_list[0].sensor.in_fov(track.x): # if not empty
                     track.score -= 1.0 / params.window
+                    track.score = max(track.score, 0.0)  # lower-bound track score at 0.0
+                    
 
         # delete old tracks (prevent mutating list while looping over it[:])
         for track in self.track_list[:]:
