@@ -140,7 +140,7 @@ class Sensor:
         # TODO Step 4: remove restriction to lidar in order to include camera as well
         ############
         
-        #if self.name == 'lidar': #removed Lidar Restriction to allow cameta measurements
+        #if self.name == 'lidar': #removed Lidar Restriction to allow camera measurements
         meas = Measurement(num_frame, z, self)
         meas_list.append(meas)
         return meas_list
